@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кулькулятор OrangeOS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff8c00, #ff6a00, #ff4500);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            overflow: hidden;
+        }
+
+        .calculator-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 
+                0 15px 30px rgba(0, 0, 0, 0.25),
+                0 0 0 1px rgba(255, 255, 255, 0.1),
+                0 0 40px rgba(255, 140, 0, 0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 320px;
+            transform: translateY(30px);
+            opacity: 0;
+            animation: slideUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        @keyframes slideUp {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .calculator-header {
+            background: linear-gradient(135deg, #ff8c00, #ff6a00);
+            color: white;
+            padding: 16px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calculator-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% {
+                transform: translateX(-100%) translateY(-100%) rotate(45deg);
+            }
+            100% {
+                transform: translateX(100%) translateY(100%) rotate(45deg);
+            }
+        }
+
+        .calculator-title {
+            font-weight: bold;
+            font-size: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .calculator-body {
+            padding: 20px;
+        }
+
+        .calculator-display-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .calculator-display {
+            width: 100%;
+            padding: 18px 15px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 12px;
+            text-align: right;
+            font-size: 28px;
+            border: none;
+            outline: none;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 
+                inset 0 3px 6px rgba(0, 0, 0, 0.1),
+                0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calculator-display:focus {
+            box-shadow: 
+                inset 0 3px 8px rgba(0, 0, 0, 0.15),
+                0 0 0 2px rgba(255, 140, 0, 0.25);
+        }
+
+        .calculator-display::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .calculator-display.animating::after {
+            left: 100%;
+        }
+
+        .calculator-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .calculator-button {
+            padding: 16px 8px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 
+                0 3px 6px rgba(0, 0, 0, 0.1),
+                0 2px 4px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+            transform: translateY(0);
+        }
+
+        .calculator-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .calculator-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 6px 12px rgba(0, 0, 0, 0.15),
+                0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .calculator-button:hover::before {
+            opacity: 1;
+        }
+
+        .calculator-button:active {
+            transform: translateY(-1px);
+            transition: all 0.1s;
+        }
+
+        .calculator-button.pressed {
+            animation: buttonPress 0.25s ease;
+        }
+
+        @keyframes buttonPress {
+            0% {
+                transform: translateY(-3px) scale(1);
+            }
+            50% {
+                transform: translateY(-3px) scale(0.95);
+            }
+            100% {
+                transform: translateY(-3px) scale(1);
+            }
+        }
+
+        .calculator-button.operator {
+            background: linear-gradient(135deg, #ff8c00, #ff6a00);
+            color: white;
+            box-shadow: 
+                0 3px 6px rgba(255, 140, 0, 0.25),
+                0 2px 4px rgba(255, 140, 0, 0.15);
+        }
+
+        .calculator-button.operator:hover {
+            background: linear-gradient(135deg, #ff6a00, #ff4500);
+            box-shadow: 
+                0 6px 12px rgba(255, 140, 0, 0.35),
+                0 3px 6px rgba(255, 140, 0, 0.25);
+        }
+
+        .calculator-button.equals {
+            background: linear-gradient(135deg, #ff6a00, #ff4500);
+            color: white;
+            grid-column: span 2;
+            box-shadow: 
+                0 3px 6px rgba(255, 106, 0, 0.3),
+                0 2px 4px rgba(255, 106, 0, 0.2);
+        }
+
+        .calculator-button.equals:hover {
+            background: linear-gradient(135deg, #ff4500, #e03e00);
+            box-shadow: 
+                0 6px 12px rgba(255, 106, 0, 0.4),
+                0 3px 6px rgba(255, 106, 0, 0.3);
+        }
+
+        .calculator-button.clear {
+            background: linear-gradient(135deg, #ff5c5c, #ff3b3b);
+            color: white;
+            box-shadow: 
+                0 3px 6px rgba(255, 92, 92, 0.25),
+                0 2px 4px rgba(255, 92, 92, 0.15);
+        }
+
+        .calculator-button.clear:hover {
+            background: linear-gradient(135deg, #ff3b3b, #e02e2e);
+            box-shadow: 
+                0 6px 12px rgba(255, 92, 92, 0.35),
+                0 3px 6px rgba(255, 92, 92, 0.25);
+        }
+
+        .calculator-button.zero {
+            grid-column: span 2;
+        }
+
+        .calculator-footer {
+            padding: 12px 18px;
+            text-align: center;
+            color: #666;
+            font-size: 11px;
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .button-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: ripple 0.5s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* Убираем историю для экономии места */
+        .history-toggle {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="calculator-header">
+            <div class="calculator-title">Кулькулятор OrangeOS</div>
+            <button class="history-toggle">📜</button>
+        </div>
+        
+        <div class="calculator-body">
+            <div class="calculator-display-container">
+                <input type="text" class="calculator-display" id="display" value="0" readonly>
+            </div>
+            
+            <div class="calculator-buttons">
+                <button class="calculator-button clear" onclick="clearCalculator()">C</button>
+                <button class="calculator-button operator" onclick="appendToCalculator('/')">/</button>
+                <button class="calculator-button operator" onclick="appendToCalculator('*')">×</button>
+                <button class="calculator-button operator" onclick="appendToCalculator('-')">-</button>
+                
+                <button class="calculator-button" onclick="appendToCalculator('7')">7</button>
+                <button class="calculator-button" onclick="appendToCalculator('8')">8</button>
+                <button class="calculator-button" onclick="appendToCalculator('9')">9</button>
+                <button class="calculator-button operator" onclick="appendToCalculator('+')">+</button>
+                
+                <button class="calculator-button" onclick="appendToCalculator('4')">4</button>
+                <button class="calculator-button" onclick="appendToCalculator('5')">5</button>
+                <button class="calculator-button" onclick="appendToCalculator('6')">6</button>
+                
+                <button class="calculator-button" onclick="appendToCalculator('1')">1</button>
+                <button class="calculator-button" onclick="appendToCalculator('2')">2</button>
+                <button class="calculator-button" onclick="appendToCalculator('3')">3</button>
+                <button class="calculator-button equals" onclick="calculateResult()">=</button>
+                
+                <button class="calculator-button zero" onclick="appendToCalculator('0')">0</button>
+                <button class="calculator-button" onclick="appendToCalculator('.')">.</button>
+            </div>
+        </div>
+        
+        <div class="calculator-footer">
+            OrangeOS • Компактная версия
+        </div>
+    </div>
+
+    <script>
+        let calculatorValue = '0';
+        let shouldResetDisplay = false;
+
+        function updateCalculatorDisplay() {
+            const display = document.getElementById('display');
+            display.value = calculatorValue;
+            
+            // Анимация дисплея
+            display.classList.add('animating');
+            setTimeout(() => {
+                display.classList.remove('animating');
+            }, 400);
+        }
+
+        function createRipple(event) {
+            const button = event.currentTarget;
+            const ripple = document.createElement('span');
+            const rect = button.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = event.clientX - rect.left - size / 2;
+            const y = event.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.classList.add('button-ripple');
+            
+            button.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 500);
+        }
+
+        function animateButton(button) {
+            button.classList.add('pressed');
+            setTimeout(() => {
+                button.classList.remove('pressed');
+            }, 250);
+        }
+
+        function appendToCalculator(value) {
+            const buttons = document.querySelectorAll('.calculator-button');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', createRipple);
+            });
+
+            if (shouldResetDisplay) {
+                calculatorValue = '';
+                shouldResetDisplay = false;
+            }
+            
+            if (calculatorValue === '0' && value !== '.') {
+                calculatorValue = value;
+            } else {
+                calculatorValue += value;
+            }
+            
+            updateCalculatorDisplay();
+        }
+
+        function clearCalculator() {
+            calculatorValue = '0';
+            updateCalculatorDisplay();
+        }
+
+        function calculateResult() {
+            try {
+                const expression = calculatorValue.replace(/×/g, '*');
+                const result = eval(expression);
+                calculatorValue = result.toString();
+            } catch (error) {
+                calculatorValue = 'Ошибка';
+            }
+            shouldResetDisplay = true;
+            updateCalculatorDisplay();
+        }
+
+        // Добавляем обработку клавиатуры
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            // Находим соответствующую кнопку для анимации
+            let button = null;
+            if (key >= '0' && key <= '9') {
+                button = document.querySelector(`.calculator-button:not(.operator):not(.clear):not(.equals)`);
+            } else if (key === '.') {
+                button = document.querySelector(`.calculator-button:not(.operator):not(.clear):not(.equals)`);
+            } else if (key === '+' || key === '-' || key === '*') {
+                button = document.querySelector('.calculator-button.operator');
+            } else if (key === '/') {
+                event.preventDefault();
+                button = document.querySelector('.calculator-button.operator');
+            } else if (key === 'Enter' || key === '=') {
+                button = document.querySelector('.calculator-button.equals');
+            } else if (key === 'Escape' || key === 'c' || key === 'C') {
+                button = document.querySelector('.calculator-button.clear');
+            } else if (key === 'Backspace') {
+                if (calculatorValue.length > 1) {
+                    calculatorValue = calculatorValue.slice(0, -1);
+                } else {
+                    calculatorValue = '0';
+                }
+                updateCalculatorDisplay();
+                return;
+            }
+            
+            if (button) {
+                animateButton(button);
+            }
+            
+            if (key >= '0' && key <= '9') {
+                appendToCalculator(key);
+            } else if (key === '.') {
+                appendToCalculator('.');
+            } else if (key === '+' || key === '-' || key === '*') {
+                appendToCalculator(key);
+            } else if (key === '/') {
+                appendToCalculator('/');
+            } else if (key === 'Enter' || key === '=') {
+                calculateResult();
+            } else if (key === 'Escape' || key === 'c' || key === 'C') {
+                clearCalculator();
+            }
+        });
+
+        // Инициализация
+        updateCalculatorDisplay();
+        
+        // Добавляем обработчики для анимации кнопок
+        document.querySelectorAll('.calculator-button').forEach(button => {
+            button.addEventListener('click', function(event) {
+                createRipple(event);
+                animateButton(this);
+            });
+        });
+    </script>
+</body>
+</html>
